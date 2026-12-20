@@ -2,9 +2,13 @@
 
 Convert PDFs into editable Microsoft Word documents directly in your browser, with the original desktop app and optional Python server also available. The interfaces reuse the original text extraction, table detection and Word-writing modules.
 
-Source: [Moaiz-khan/pdf2word-portfolio](https://github.com/Moaiz-khan/pdf2word-portfolio). Public deployment verification is pending.
+**Live app:** [moaiz-khan.github.io/pdf2word-portfolio](https://moaiz-khan.github.io/pdf2word-portfolio/)
 
-The primary portfolio deployment is now a **GitHub Pages static site**: no payment card, Python backend, account signup for visitors or monthly renewal button. Documents are processed locally with WebAssembly. Public URL verification is pending.
+**Source:** [Moaiz-khan/pdf2word-portfolio](https://github.com/Moaiz-khan/pdf2word-portfolio)
+
+The primary portfolio deployment is a **GitHub Pages static site**: no payment card, Python backend, account signup for visitors or monthly renewal button. Documents are processed locally with WebAssembly. The live site passed real PDF conversion, table/image extraction, English OCR, batch ZIP, validation, cancellation and no-upload network checks.
+
+Verified: [browser tests and GitHub Pages deployment](https://github.com/Moaiz-khan/pdf2word-portfolio/actions/runs/50613897409) passed, followed by the full integration suite against the public HTTPS URL.
 
 Verified for the optional server: [Linux tests, OCR, Docker build and HTTP conversion](https://github.com/Moaiz-khan/pdf2word-portfolio/actions/runs/50611885836) all passed.
 

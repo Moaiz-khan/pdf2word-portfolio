@@ -18,7 +18,7 @@ The repository owner has already approved public source and deployment. GitHub P
 
 The workflow uses only GitHub-hosted Actions and Pages for a public repository. Do not add a billing method or paid hosting. Its deploy job has `pages: write` and `id-token: write` solely to publish the verified static artifact through GitHub's Pages deployment action.
 
-The expected project-site address is `https://moaiz-khan.github.io/pdf2word-portfolio/`. Treat it as planned until GitHub reports deployment success and the real browser conversion test passes there.
+The verified live site is [https://moaiz-khan.github.io/pdf2word-portfolio/](https://moaiz-khan.github.io/pdf2word-portfolio/). [Build, browser tests and Pages deployment](https://github.com/Moaiz-khan/pdf2word-portfolio/actions/runs/50613897409) succeeded on 2026-12-20, followed by the full integration suite against the actual public URL.
 
 ## Verification
 
