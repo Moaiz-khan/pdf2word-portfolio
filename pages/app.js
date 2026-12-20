@@ -7,9 +7,22 @@ const clear = document.querySelector('#clear');
 const cancel = document.querySelector('#cancel');
 const download = document.querySelector('#download');
 const zone = document.querySelector('#drop-zone');
+const progress = document.querySelector('#progress');
 let selected = [];
 let outputUrl;
 let active;
+let ocrLibrary;
+
+function loadOcrLibrary() {
+  if (!ocrLibrary) ocrLibrary = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = new URL('./vendor/tesseract.min.js', location.href).href;
+    script.onload = () => resolve();
+    script.onerror = () => { script.remove(); ocrLibrary = null; reject(new Error('OCR library could not load')); };
+    document.head.append(script);
+  });
+  return ocrLibrary;
+}
 
 function resetDownload() {
   if (outputUrl) URL.revokeObjectURL(outputUrl);
@@ -27,14 +40,17 @@ function setFiles(files) {
     list.append(item);
   }
   status.textContent = selected.length ? `${selected.length} file(s) selected. Nothing has been uploaded.` : 'Ready when you are. Files stay on your device.';
+  status.classList.remove('status-error');
 }
 function dispose(job) {
   clearTimeout(job.timer);
-  job.worker.terminate();
+  job.worker?.terminate();
   job.ocr?.terminate();
   active = null;
   button.disabled = input.disabled = clear.disabled = false;
   cancel.hidden = true;
+  if (progress) progress.hidden = true;
+  button.textContent = 'Convert to Word →';
   form.removeAttribute('aria-busy');
 }
 input.addEventListener('change', () => setFiles(input.files));
@@ -56,6 +72,8 @@ async function recognize(job, image) {
   try {
     const text = await Promise.race([
       (async () => {
+        await loadOcrLibrary();
+        if (active !== job) return '';
         if (!job.ocr) job.ocr = await Tesseract.createWorker('eng', 1, {
           workerPath: new URL('./vendor/worker.min.js', location.href).href,
           corePath: new URL('./vendor/core/', location.href).href,
@@ -78,7 +96,9 @@ async function recognize(job, image) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (active) return;
   resetDownload();
+  status.classList.remove('status-error');
   if (!selected.length || selected.length > 5 || selected.some(f => !f.name.toLowerCase().endsWith('.pdf'))) {
     status.textContent = 'Choose between 1 and 5 PDF files.'; return;
   }
@@ -87,18 +107,35 @@ form.addEventListener('submit', async event => {
   }
   if (!window.Worker || !window.WebAssembly) { status.textContent = 'Use a current browser with WebAssembly and Web Worker support.'; return; }
   button.disabled = input.disabled = clear.disabled = true;
+  button.textContent = 'Starting…';
   cancel.hidden = false;
+  if (progress) progress.hidden = false;
   form.setAttribute('aria-busy', 'true');
-  const job = {worker: new Worker('./worker.js'), ocr: null};
+  status.textContent = 'Starting conversion on your device…';
+  const job = {worker: null, ocr: null};
   active = job;
-  const fail = text => { if (active === job) { dispose(job); status.textContent = text; } };
+  const fail = text => {
+    if (active === job) {
+      dispose(job);
+      status.textContent = text;
+      status.classList.add('status-error');
+    }
+  };
+  try {
+    job.worker = new Worker(new URL('./worker.js?v=startup2', location.href));
+  } catch {
+    fail('Your browser could not start the converter. Open this site in a regular Chrome, Edge, Firefox or Safari tab, then try again.');
+    return;
+  }
   job.timer = setTimeout(() => fail('Engine loading timed out. Check your connection and try again.'), 180000);
-  status.textContent = 'Preparing conversion on your device…';
+  button.textContent = 'Loading engine…';
+  status.textContent = 'Loading the conversion engine. First use downloads about 40 MiB; please keep this tab open.';
   job.worker.onerror = () => fail('The conversion engine could not start. Reload or try a smaller PDF in a current browser.');
   job.worker.onmessage = async ({data}) => {
     if (active !== job) return;
     if (data.type === 'progress') status.textContent = data.text;
     if (data.type === 'ready') {
+      button.textContent = 'Converting…';
       clearTimeout(job.timer);
       job.timer = setTimeout(() => fail('Conversion exceeded 90 seconds. Try fewer or simpler pages.'), 90000);
     }
@@ -112,9 +149,10 @@ form.addEventListener('submit', async event => {
       outputUrl = URL.createObjectURL(new Blob([data.bytes], {type: zip ? 'application/zip' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
       download.href = outputUrl;
       download.download = data.filename;
+      download.textContent = zip ? 'Download Word documents (.zip) ↓' : 'Download Word document (.docx) ↓';
       download.hidden = false;
       dispose(job);
-      status.textContent = data.warnings ? `Conversion complete. ${data.warnings} scanned page(s) were saved as images because OCR returned no text.` : 'Conversion complete. Your download is ready. Files stayed on your device.';
+      status.textContent = data.warnings ? `Conversion complete. Click Download below. ${data.warnings} scanned page(s) were saved as images because OCR returned no text.` : 'Conversion complete. Click Download below to save your Word document.';
     }
   };
   try {
@@ -123,3 +161,6 @@ form.addEventListener('submit', async event => {
   } catch { fail('A selected file could not be read. Please select it again.'); }
 });
 window.addEventListener('pagehide', () => { if (active) dispose(active); resetDownload(); });
+button.disabled = false;
+button.textContent = 'Convert to Word →';
+status.textContent = 'Ready when you are. Files stay on your device.';

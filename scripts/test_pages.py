@@ -89,6 +89,36 @@ def main():
         assert len(result.inline_shapes) >= 1
         checks = ["editable text", "table", "image", "DOCX download"]
         if not args.quick:
+            # A browser can expose Worker but block construction. That must not
+            # leave the Convert button disabled with no visible error.
+            blocked = browser.new_page()
+            blocked_errors = []
+            blocked.on('pageerror', lambda error: blocked_errors.append(str(error)))
+            blocked.add_init_script("window.Worker = class { constructor() { throw new DOMException('Blocked for regression test', 'SecurityError'); } };")
+            blocked.goto(args.url, wait_until='networkidle')
+            blocked.locator('#files').set_input_files(str(sample.resolve()))
+            blocked.locator('#convert').click()
+            assert blocked.locator('#convert').is_enabled(), 'Worker startup failure left the button disabled'
+            assert 'could not start' in blocked.locator('#status').inner_text()
+            assert not blocked_errors, blocked_errors
+            blocked.close()
+            checks.append('blocked worker startup recovery')
+
+            # The loading state must be visible even when runtime downloads stall.
+            stalled = browser.new_page()
+            held = []
+            stalled.route('**/runtime/pyodide.js', lambda route: held.append(route))
+            stalled.goto(args.url, wait_until='networkidle')
+            stalled.locator('#files').set_input_files(str(sample.resolve()))
+            stalled.locator('#convert').click()
+            assert stalled.locator('#convert').inner_text() == 'Loading engine…'
+            assert stalled.locator('#progress').is_visible()
+            stalled.locator('#cancel').click()
+            assert stalled.locator('#convert').is_enabled()
+            assert stalled.locator('#progress').is_hidden()
+            stalled.close()
+            checks.append('visible slow-start feedback and cancellation')
+
             with zipfile.ZipFile(io.BytesIO(convert([sample, sample]))) as archive:
                 assert archive.namelist() == ["document-1.docx", "document-2.docx"]
             checks.append("batch ZIP")

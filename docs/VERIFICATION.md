@@ -42,7 +42,15 @@
 - Public test observed 116 requests, all same-origin GETs or local data/blob resources, with zero page JavaScript errors. No PDF/document contents were uploaded. Local test screenshots and machine-readable results are in the ignored `.local/pages-live-verification/` directory.
 - Final tracked-source scan found no matching private keys or API-token patterns. Git contains no `.local` artifacts, PDF/DOCX/ZIP documents, .env files or private keys.
 
-## Other hosting paths
+## Convert-button startup investigation
+
+- A follow-up user report described selecting a file and tapping Convert with no apparent result. A fresh live Chrome test still produced a DOCX with verified editable text, table and image; the exact user's browser/file failure has not been identified.
+- Reproduced a real silent failure by making the browser expose `Worker` but throw a `SecurityError` during construction. The previous code disabled the controls before establishing an error handler, left the status at "file(s) selected", and raised an uncaught exception.
+- The fix catches worker creation failures, restores the controls, and shows an actionable error. Loading and conversion now change the button label, show an indeterminate progress bar, and report engine preparation stages. Controls explicitly show an initialization message before JavaScript is ready.
+- OCR code loads only when needed, avoiding an unnecessary startup dependency for digital PDFs. Versioned script URLs avoid stale frontend cache mismatches.
+- The download action is now labeled "Download Word document (.docx)" and the completion status explicitly directs the user to click it. Regression cases simulate blocked workers and stalled runtime loading in addition to the conversion suite.
+
+## Optional server hosts
 
 - Render requested card verification for the owner's account and is unsuitable under the no-card requirement. PythonAnywhere was configured as an alternative but requires monthly extension on the free plan, so it is no longer the primary path.
 - A WSGI entry point and explicit worker-interpreter configuration have been added for embedded Python hosting. Actual PythonAnywhere deployment, dependency installation and OCR availability remain unverified.

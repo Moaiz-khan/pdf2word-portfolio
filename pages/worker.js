@@ -16,8 +16,10 @@ self.onmessage = async ({data}) => {
     browser_progress('Loading the local conversion engine. The first visit downloads about 40 MiB…');
     importScripts('./runtime/pyodide.js');
     const pyodide = await loadPyodide({indexURL: new URL('./runtime/', self.location.href).href});
+    browser_progress('Loading PDF, image and table libraries… First use may take a few minutes on a slow connection.');
     await pyodide.loadPackage(['pymupdf', 'pillow', 'lxml', 'typing-extensions']);
     // Load the pure Python DOCX wheel without installing from a remote registry.
+    browser_progress('Preparing the Word writer…');
     const docx = await fetch('./runtime/python_docx-1.2.0-py3-none-any.whl');
     if (!docx.ok) throw new Error('The Word engine could not be loaded. Please reload.');
     pyodide.unpackArchive(new Uint8Array(await docx.arrayBuffer()), 'zip', {extractDir: '/lib/python3.13/site-packages'});
@@ -30,6 +32,7 @@ self.onmessage = async ({data}) => {
       pyodide.FS.writeFile(target, await response.text(), {encoding: 'utf8'});
     }
     pyodide.FS.mkdirTree('/job');
+    browser_progress('Reading your PDFs locally…');
     if (!data.files.length || data.files.length > 5) throw new Error('Choose between 1 and 5 PDFs.');
     let total = 0;
     for (let index = 0; index < data.files.length; index++) {

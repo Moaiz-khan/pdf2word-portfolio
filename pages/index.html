@@ -8,9 +8,8 @@
   <meta name="referrer" content="no-referrer">
   <title>PDF2Word — PDF to Word converter</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
-  <script src="./vendor/tesseract.min.js" defer></script>
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./style.css?v=startup2">
+  <script src="./app.js?v=startup2" defer></script>
 </head>
 <body>
   <header><a href="./" class="brand"><span class="mark">P</span> PDF2Word</a><span class="tag">PDF → DOCX · ON YOUR DEVICE</span></header>
@@ -28,9 +27,10 @@
           <p id="limits">Up to 5 PDFs · 10 MiB each · 20 MiB total<br>20 pages per PDF · 40 pages per batch</p>
         </div>
         <ol id="file-list" aria-label="Selected files"></ol>
-        <div class="actions"><button type="button" id="clear">Clear files</button><button type="button" id="cancel" hidden>Cancel</button><button id="convert" type="submit">Convert to Word <span aria-hidden="true">→</span></button></div>
+        <div class="actions"><button type="button" id="clear">Clear files</button><button type="button" id="cancel" hidden>Cancel</button><button id="convert" type="submit" disabled>Loading controls…</button></div>
       </form>
-      <p id="status" role="status" aria-live="polite">Ready when you are. Files stay on your device.</p>
+      <progress id="progress" aria-label="Conversion in progress" hidden></progress>
+      <p id="status" role="status" aria-live="polite">Loading converter controls… If this message stays here, reload the page and check that JavaScript is enabled.</p>
       <a id="download" class="download" hidden>Download your documents ↓</a>
     </section>
     <div class="details"><article><h3>Editable output</h3><p>Word documents for individual files, or a ZIP for your batch.</p></article><article><h3>Scans welcome</h3><p>English OCR in your browser. Unreadable scans fall back to page images.</p></article><article><h3>Files stay with you</h3><p>Your PDFs are processed on your device. No document uploads or account required.</p></article></div>
