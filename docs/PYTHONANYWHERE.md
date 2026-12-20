@@ -1,5 +1,7 @@
 # PythonAnywhere: deployment without a payment card
 
+**Optional server configuration:** the primary portfolio deployment now uses [GitHub Pages](GITHUB_PAGES.md), avoiding PythonAnywhere's monthly free-app extension requirement. These instructions remain available for the Python backend.
+
 Render requested card verification for the owner's account, so it cannot satisfy this deployment's no-card requirement. Do not enter billing details there. PythonAnywhere offers a free Beginner account and Flask WSGI hosting; its public Beginner registration form does not ask for payment details.
 
 This path preserves the conversion engine and desktop app. It does not run Docker or Waitress: PythonAnywhere serves `web.app` through WSGI. Compatibility on the owner's actual host still needs verification, especially the PyMuPDF wheel, conversion subprocess limits and installed OCR.

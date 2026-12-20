@@ -30,11 +30,19 @@
 - Docker built successfully, started as its configured unprivileged user, and passed `/healthz` plus real PDF upload, DOCX download and editable-text verification with Linux worker resource limits enabled.
 - Docker/usable Linux runtime is unavailable locally; the above container checks were performed in GitHub Actions rather than claimed as local checks.
 
-## Still requires public deployment verification
+## Browser-only GitHub Pages version
 
-- Render requested card verification for the owner's account and is therefore unsuitable under the no-card requirement. PythonAnywhere Beginner is the new deployment candidate; its free signup and Flask/WSGI documentation have been checked.
+- The owner's screenshot confirmed PythonAnywhere's monthly renewal requirement; it does not meet the requested long-lived setup without renewal. GitHub Pages is now the primary path and is enabled with GitHub Actions publishing and HTTPS.
+- Built a self-contained 62.8 MiB static artifact using Pyodide 0.28.3, browser-compatible PyMuPDF, the original analyzer/extractor/DOCX writer and local Tesseract.js OCR. Original desktop/server functionality remains available.
+- Isolated headless Chrome tests against the local static artifact passed: editable DOCX text, ruled table, image, batch ZIP, English OCR, malformed/encrypted/page-limit rejection, file-size rejection, cancellation and mobile layout.
+- The tests observed only same-origin GETs (or local data/blob URLs), with no document uploads or third-party requests and no page JavaScript errors.
+- Public Pages deployment and repeating the browser checks against its actual URL are pending.
+
+## Other hosting paths
+
+- Render requested card verification for the owner's account and is unsuitable under the no-card requirement. PythonAnywhere was configured as an alternative but requires monthly extension on the free plan, so it is no longer the primary path.
 - A WSGI entry point and explicit worker-interpreter configuration have been added for embedded Python hosting. Actual PythonAnywhere deployment, dependency installation and OCR availability remain unverified.
 - A Render service has not yet been created or verified.
 - No public application URL has yet been tested with a real PDF.
 
-The owner approved public source under `Moaiz-khan`, signed in using GitHub CLI, and approved workflow authorization. Render setup and live verification remain required. Never substitute a planned hostname for a verified live URL.
+The owner approved public source under `Moaiz-khan`, signed in using GitHub CLI, approved workflow authorization, and requested long-lived free hosting such as GitHub Pages. Never substitute a planned hostname for a verified live URL.

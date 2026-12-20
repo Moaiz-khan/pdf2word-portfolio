@@ -1,6 +1,6 @@
 # Deployment runbook
 
-**Current hosting path:** Render requested a card for this account. Do not proceed with its billing/verification flow. Use [PythonAnywhere's free, no-card setup](PYTHONANYWHERE.md) instead. The Render instructions below are retained for reference.
+**Current hosting path:** use [GitHub Pages with local browser conversion](GITHUB_PAGES.md). It needs no card, paid backend or monthly renewal button. The Render instructions below are retained for the optional Python server; Render requested a card for this account.
 
 The owner must approve public source before publication. A private GitHub repository can also power a public application through Render's GitHub integration.
 

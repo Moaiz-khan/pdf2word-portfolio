@@ -1,0 +1,72 @@
+name: Test and deploy browser converter to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pages/**'
+      - 'app/conversion/**'
+      - 'scripts/build_pages.py'
+      - 'scripts/test_pages.py'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'pages/**'
+      - 'app/conversion/**'
+      - 'scripts/build_pages.py'
+      - 'scripts/test_pages.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements-web.txt playwright==1.66.1
+      - run: python scripts/build_pages.py
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify browser conversion and document privacy
+        shell: bash
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory .local/pages-site > .local/pages-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:8765/ > /dev/null; then break; fi
+            sleep 1
+          done
+          python -u scripts/test_pages.py http://127.0.0.1:8765/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-verification
+          path: |
+            .local/pages-test-results
+            .local/pages-http.log
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .local/pages-site
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified static application
+        id: deployment
+        uses: actions/deploy-pages@v4
