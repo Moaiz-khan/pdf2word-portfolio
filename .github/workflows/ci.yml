@@ -1,0 +1,27 @@
+name: Test conversion and container
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr fonts-dejavu-core
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: docker build -t pdf2word:test .
+      - name: Verify container and real PDF conversion
+        shell: bash
+        run: |
+          docker run -d --name pdf2word -p 8000:8000 pdf2word:test
+          trap 'docker logs pdf2word; docker rm -f pdf2word' EXIT
+          for attempt in {1..20}; do
+            if curl --fail http://localhost:8000/healthz; then break; fi
+            sleep 2
+          done
+          python scripts/smoke_test.py http://localhost:8000

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert PDFs into editable Word documents, with batch conversion and automatic OCR for scanned pages.">
+  <title>PDF2Word — PDF to Word converter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header><a href="/" class="brand"><span class="mark">P</span> PDF2Word</a><span class="tag">PDF → DOCX</span></header>
+  <main>
+    <p class="eyebrow">LESS RETYPING. MORE CREATING.</p>
+    <h1>Your PDFs,<br><span>ready for Word.</span></h1>
+    <p class="intro">Turn PDF files into editable documents. Keep text, tables and images where possible, with automatic OCR for scanned pages.</p>
+    <section class="converter" aria-labelledby="converter-title">
+      <h2 id="converter-title">Convert your documents</h2>
+      <form id="convert-form">
+        <div id="drop-zone" class="drop-zone">
+          <span class="file-icon" aria-hidden="true">↥</span>
+          <label for="files"><strong>Choose PDFs</strong> or drop them here</label>
+          <input id="files" name="files" type="file" accept=".pdf,application/pdf" multiple required aria-describedby="limits">
+          <p id="limits">Up to 5 PDFs · 10 MiB each · 20 MiB total<br>20 pages per PDF · 40 pages per batch</p>
+        </div>
+        <ol id="file-list" aria-label="Selected files"></ol>
+        <div class="actions"><button type="button" id="clear">Clear files</button><button id="convert" type="submit">Convert to Word <span aria-hidden="true">→</span></button></div>
+      </form>
+      <p id="status" role="status" aria-live="polite">Ready when you are.</p>
+      <a id="download" class="download" hidden>Download your documents ↓</a>
+    </section>
+    <div class="details"><article><h3>Editable output</h3><p>Word documents for individual files, or a ZIP for your batch.</p></article><article><h3>Scans welcome</h3><p>English OCR when available. Unreadable scans fall back to page images.</p></article><article><h3>Temporary processing</h3><p>Files are processed on the server and removed after conversion. Avoid uploading confidential documents.</p></article></div>
+    <p class="note">Complex layouts and handwriting may need manual editing. Conversion can take up to 90 seconds. The free demo may take about a minute to wake after inactivity.</p>
+    <noscript><p>Enable JavaScript to select and convert PDF files.</p></noscript>
+  </main>
+  <footer>PDF2Word <span>Built for a simpler document workflow.</span></footer>
+</body>
+</html>

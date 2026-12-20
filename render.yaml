@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: pdf2word-portfolio
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: OMP_THREAD_LIMIT
+        value: "1"
