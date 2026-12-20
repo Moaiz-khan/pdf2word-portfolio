@@ -32,6 +32,8 @@
 
 ## Still requires public deployment verification
 
+- Render requested card verification for the owner's account and is therefore unsuitable under the no-card requirement. PythonAnywhere Beginner is the new deployment candidate; its free signup and Flask/WSGI documentation have been checked.
+- A WSGI entry point and explicit worker-interpreter configuration have been added for embedded Python hosting. Actual PythonAnywhere deployment, dependency installation and OCR availability remain unverified.
 - A Render service has not yet been created or verified.
 - No public application URL has yet been tested with a real PDF.
 

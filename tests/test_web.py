@@ -1,5 +1,6 @@
 import io
 import shutil
+import sys
 import subprocess
 import zipfile
 from unittest.mock import patch
@@ -51,6 +52,20 @@ def test_editable_single_and_safe_filename(client):
     assert "document-1.docx" in response.headers["Content-Disposition"]
     document = Document(io.BytesIO(response.data))
     assert "Portfolio sample page 1" in "\n".join(p.text for p in document.paragraphs)
+
+
+def test_embedded_wsgi_worker_interpreter(client, monkeypatch):
+    monkeypatch.setenv("PDF2WORD_PYTHON", sys.executable)
+    monkeypatch.setattr(sys, "executable", "/embedded/uwsgi")
+    response = upload(client)
+    assert response.status_code == 200
+    assert "Portfolio sample" in Document(io.BytesIO(response.data)).paragraphs[0].text
+
+
+def test_missing_worker_interpreter(client, monkeypatch):
+    monkeypatch.setenv("PDF2WORD_PYTHON", "/missing/pdf2word-python")
+    response = upload(client)
+    assert response.status_code == 503
 
 
 def test_batch_zip(client):

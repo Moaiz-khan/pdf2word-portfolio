@@ -89,6 +89,8 @@ This is a light-traffic demo with resource limits, without user accounts, per-us
 
 ## Free deployment
 
+**No payment card:** the owner's Render account requested card verification, so deployment is moving to [PythonAnywhere Beginner](https://www.pythonanywhere.com/registration/register/beginner/). Follow [the no-card WSGI setup](docs/PYTHONANYWHERE.md). Public deployment and host-specific conversion/OCR verification remain pending. Docker/Render configuration below remains available for compatible accounts.
+
 Use **Render → Web Service → Docker → Free**. [render.yaml](render.yaml) specifies `plan: free`, Docker and `/healthz`. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for authentication, deployment and real HTTP verification.
 
 Do not add a payment method, enable paid features or create paid databases/storage. If account verification requires a card, stop rather than enabling billing.

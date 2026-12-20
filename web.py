@@ -1,6 +1,7 @@
 """Small web adapter around the original desktop conversion engine."""
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -22,7 +23,7 @@ MAX_FILES = 5
 MAX_OUTPUT_BYTES = 25 * 1024 * 1024
 CONVERSION_TIMEOUT = 90
 SLOT = threading.BoundedSemaphore(1)
-JOB_ROOT = Path(tempfile.gettempdir()) / "pdf2word-jobs"
+JOB_ROOT = Path(tempfile.gettempdir()) / f"pdf2word-jobs-{getattr(os, 'getuid', lambda: 0)()}"
 JOB_ROOT.mkdir(mode=0o700, exist_ok=True)
 # Only application-owned, old job directories are considered. Active jobs last <=90s.
 for stale in JOB_ROOT.glob("job-*"):
@@ -93,11 +94,14 @@ def convert():
             # Parser and conversion work run in a disposable process with a hard timeout.
             try:
                 completed = subprocess.run(
-                    [sys.executable, str(Path(__file__).with_name("web_worker.py")), folder],
+                    [os.environ.get("PDF2WORD_PYTHON", sys.executable),
+                     str(Path(__file__).with_name("web_worker.py")), folder],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                     timeout=CONVERSION_TIMEOUT, check=False)
             except subprocess.TimeoutExpired:
                 return jsonify(error="Conversion exceeded 90 seconds. Try fewer or simpler pages."), 422
+            except OSError:
+                return jsonify(error="The conversion worker is unavailable. Please contact the app owner."), 503
             report = root / "result.json"
             if not report.is_file():
                 return jsonify(error="Conversion exceeded available resources or could not finish."), 422
