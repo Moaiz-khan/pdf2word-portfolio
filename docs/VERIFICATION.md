@@ -26,7 +26,8 @@
 
 - Tesseract is absent locally: scan testing exercised image fallback, not successful OCR recognition.
 - Docker/usable Linux runtime is unavailable locally: Linux memory limits, Docker image and installed OCR must pass the included CI/container checks after pushing.
-- A remote GitHub repository and Render service have not yet been created or verified.
+- The public GitHub repository [Moaiz-khan/pdf2word-portfolio](https://github.com/Moaiz-khan/pdf2word-portfolio) was created and its visibility verified. The first push requires an additional GitHub workflow authorization; publication and CI results are pending.
+- A Render service has not yet been created or verified.
 - No public application URL has yet been tested with a real PDF.
 
-The owner approved public source under `Moaiz-khan` during this session. Authentication and provider setup remain required. Never substitute a planned hostname for a verified live URL.
+The owner approved public source under `Moaiz-khan` and signed in using GitHub CLI. Workflow authorization and Render setup remain required. Never substitute a planned hostname for a verified live URL.

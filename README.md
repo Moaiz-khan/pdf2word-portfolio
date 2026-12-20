@@ -2,6 +2,8 @@
 
 Convert PDFs into editable Microsoft Word documents using a lightweight web application or the original offline desktop app. Both interfaces share the same conversion engine.
 
+Source: [Moaiz-khan/pdf2word-portfolio](https://github.com/Moaiz-khan/pdf2word-portfolio). Public deployment verification is pending.
+
 ## Features
 
 - Browser drag-and-drop and batch uploads; download one DOCX or a ZIP containing multiple documents.
