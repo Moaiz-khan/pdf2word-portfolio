@@ -2,7 +2,7 @@
 
 The owner must approve public source before publication. A private GitHub repository can also power a public application through Render's GitHub integration.
 
-For this deployment, the owner approved public source and the repository has been created at [Moaiz-khan/pdf2word-portfolio](https://github.com/Moaiz-khan/pdf2word-portfolio). `origin` already points there. Do not create another repository or add a second `origin`. The GitHub CLI is available locally at `.local/tools/gh/bin/gh.exe`. Initial publication requires its `workflow` scope because the source includes GitHub Actions configuration.
+For this deployment, the owner approved public source and it has been pushed to [Moaiz-khan/pdf2word-portfolio](https://github.com/Moaiz-khan/pdf2word-portfolio). `origin` already points there. Do not create another repository or add a second `origin`. The GitHub CLI is available locally at `.local/tools/gh/bin/gh.exe`, authenticated with the owner-approved `workflow` scope required by the CI configuration. The owner already has a Render account; continue at the Render section below.
 
 ## GitHub
 

@@ -22,12 +22,17 @@
 - Added independent Linux deployment dependencies without PySide6.
 - Added bounded web conversion, resource/page/upload limits and temporary cleanup.
 
-## Still requires remote verification
+## Verified on GitHub Actions
 
-- Tesseract is absent locally: scan testing exercised image fallback, not successful OCR recognition.
-- Docker/usable Linux runtime is unavailable locally: Linux memory limits, Docker image and installed OCR must pass the included CI/container checks after pushing.
-- The public GitHub repository [Moaiz-khan/pdf2word-portfolio](https://github.com/Moaiz-khan/pdf2word-portfolio) was created and its visibility verified. The first push requires an additional GitHub workflow authorization; publication and CI results are pending.
+- The public GitHub repository [Moaiz-khan/pdf2word-portfolio](https://github.com/Moaiz-khan/pdf2word-portfolio) was created, its public visibility verified, and source pushed to `main` after owner-approved workflow authorization.
+- [CI run 50610997432](https://github.com/Moaiz-khan/pdf2word-portfolio/actions/runs/50610997432) passed against commit `ba0aec6c7470a8652e40f25b730d9aeb281f2081` on Linux/Python 3.12.
+- All 16 tests passed with Tesseract installed. The scanned-document test requires editable OCR text when Tesseract is available, so successful OCR recognition was verified remotely.
+- Docker built successfully, started as its configured unprivileged user, and passed `/healthz` plus real PDF upload, DOCX download and editable-text verification with Linux worker resource limits enabled.
+- Docker/usable Linux runtime is unavailable locally; the above container checks were performed in GitHub Actions rather than claimed as local checks.
+
+## Still requires public deployment verification
+
 - A Render service has not yet been created or verified.
 - No public application URL has yet been tested with a real PDF.
 
-The owner approved public source under `Moaiz-khan` and signed in using GitHub CLI. Workflow authorization and Render setup remain required. Never substitute a planned hostname for a verified live URL.
+The owner approved public source under `Moaiz-khan`, signed in using GitHub CLI, and approved workflow authorization. Render setup and live verification remain required. Never substitute a planned hostname for a verified live URL.
